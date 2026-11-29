@@ -2012,6 +2012,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     variant =&gt; [variant, bank.filter(question =&gt; question.id.startsWith(variant)).map(question =&gt; question.id)]
   ));
   const storageKey = &#x27;mlr-practice-2026-v1&#x27;;
+  let hasEdited = false;
   let state = { version:1, set:&#x27;A&#x27;, mode:&#x27;study&#x27;, retry:false, sessions:{}, mistakes:[] };
 
   function element(tag, content, className) {
@@ -2045,6 +2046,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   }
 
   function save() {
+    hasEdited = true;
     const api = window.openai;
     if (typeof api?.setWidgetState === &#x27;function&#x27;) {
       Promise.resolve(api.setWidgetState({ privateContent:state })).catch(() =&gt; {});
@@ -2295,6 +2297,8 @@ html&gt;body{padding:0}&lt;/style&gt;
     update(state.mode === &#x27;study&#x27; ? &#x27;Režim procvičování&#x27; : &#x27;Režim nanečisto&#x27;);
   });
   window.addEventListener(&#x27;openai:set_globals&#x27;, event =&gt; {
+    // The standalone runtime echoes saved state synchronously. Keep active attempts in place.
+    if (hasEdited) return;
     const snapshot = event.detail?.globals?.widgetState?.privateContent;
     if (snapshot &amp;&amp; snapshot.version === 1 &amp;&amp; snapshot !== state) {
       restore(snapshot);
